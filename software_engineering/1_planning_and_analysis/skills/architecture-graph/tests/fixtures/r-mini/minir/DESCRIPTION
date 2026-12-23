@@ -1,0 +1,8 @@
+Package: minir
+Title: Mini R package
+Version: 0.1.0
+Depends: R (>= 4.0)
+Imports: methods,
+    R6,
+    utils
+Suggests: testthat

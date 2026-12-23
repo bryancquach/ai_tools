@@ -11,6 +11,15 @@ Agent split in full mode: **T3-A** covers T3.1, T3.2 and T3.7 (hiding, decomposi
 metric-driven coupling). **T3-B** covers T3.3 and T3.4 (layering). **T3-C** covers T3.5
 and T3.6 (duplication and consistency).
 
+**Architecture graph.** When the prompt gives an `architecture-graph` `analysis.json`, use it
+before grepping. Take `hidden-coupling` pairs (co-change with no dependency, with the shared
+commits listed) as T3.1/T3.2 leads. Take `cycle`, `layer-violation` and `mutual-dependency` as
+T3.3/T3.4 leads, and `duplicate-definition` as T3.5 leads. Use `nodes[].blast` (files that
+transitively depend on a file) and `test_reach` to state the "then <consequence>" part of a
+scenario: "if X changes, N files are affected and M tests reach it". Cite the metric by name
+(`blast 57`, `analysis.json` hidden-coupling-3). Each item is a candidate; read the code before
+reporting it, and put rejected ones in "dismissed".
+
 Cross-language rule: in repositories that mix languages (for example C++ with Python
 or R bindings), leakage and duplication across the language boundary are in scope.
 Read the other-language files as context, even though the PR skill only reviews files

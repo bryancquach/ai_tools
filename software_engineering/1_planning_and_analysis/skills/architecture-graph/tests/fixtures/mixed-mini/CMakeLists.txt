@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(mix CXX)
+find_package(pybind11 CONFIG REQUIRED)
+pybind11_add_module(_native MODULE src/bindings.cpp)
+target_include_directories(_native PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)

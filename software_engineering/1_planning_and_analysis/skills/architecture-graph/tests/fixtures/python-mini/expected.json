@@ -1,0 +1,57 @@
+{
+ "tests": ["tests/conftest.py", "tests/test_service.py"],
+ "import_edges": [
+  ["src/minipkg/__init__.py", "src/minipkg/core/models.py", {}],
+  ["src/minipkg/cli.py", "src/minipkg/service.py", {}],
+  ["src/minipkg/core/models.py", "src/minipkg/core/base.py", {}],
+  ["src/minipkg/core/models.py", "src/minipkg/service.py", {"type_only": true}],
+  ["src/minipkg/heavy.py", "src/minipkg/core/base.py", {}],
+  ["src/minipkg/modern.py", "src/minipkg/core/utils.py", {}],
+  ["src/minipkg/service.py", "src/minipkg/__init__.py", {}],
+  ["src/minipkg/service.py", "src/minipkg/core/utils.py", {}],
+  ["src/minipkg/service.py", "src/minipkg/heavy.py", {"lazy": true}],
+  ["src/minipkg/unused.py", "src/minipkg/__init__.py", {}],
+  ["src/minipkg/unused.py", "src/minipkg/core/__init__.py", {}],
+  ["src/minipkg/unused.py", "src/minipkg/core/utils.py", {}]
+ ],
+ "symbol_edges_present": [
+  ["src/minipkg/service.py", "src/minipkg/core/models.py", "Model"],
+  ["src/minipkg/service.py", "src/minipkg/core/utils.py", "slugify"],
+  ["src/minipkg/service.py", "src/minipkg/heavy.py", "crunch"],
+  ["src/minipkg/heavy.py", "src/minipkg/core/base.py", "CONSTANT"],
+  ["src/minipkg/heavy.py", "src/minipkg/core/base.py", "helper"],
+  ["src/minipkg/__init__.py", "src/minipkg/core/models.py", "Model"],
+  ["src/minipkg/cli.py", "src/minipkg/service.py", "Service"]
+ ],
+ "symbol_edges_absent": [
+  ["src/minipkg/service.py", "src/minipkg/__init__.py"],
+  ["src/minipkg/core/models.py", "src/minipkg/service.py"],
+  ["src/minipkg/unused.py", "src/minipkg/core/utils.py"]
+ ],
+ "inherit": [["src/minipkg/core/models.py", "src/minipkg/core/base.py"]],
+ "sccs": [],
+ "unused_imports": [
+  ["src/minipkg/unused.py", "src/minipkg/__init__.py"],
+  ["src/minipkg/unused.py", "src/minipkg/core/__init__.py"],
+  ["src/minipkg/unused.py", "src/minipkg/core/utils.py"]
+ ],
+ "defs_present": {
+  "src/minipkg/core/base.py": [["CONSTANT", "const"], ["helper", "func"], ["BaseModel", "class"]],
+  "src/minipkg/core/models.py": [["Model", "class"]]
+ },
+ "defs_absent": {"src/minipkg/core/models.py": ["key", "owner"]},
+ "pull_in": {"src/minipkg/service.py": 4},
+ "direct_tests": {"src/minipkg/service.py": 2},
+ "entry": [],
+ "order": ["minipkg", "minipkg/core"],
+ "flags": {
+  "src/minipkg/__init__.py": {"facade": 1},
+  "src/minipkg/core/base.py": {"abstract": true},
+  "src/minipkg/cli.py": {"entry": ["main-guard", "console-script"]}
+ },
+ "dynamic": [["src/minipkg/plugins.py", "minipkg.heavy", "src/minipkg/heavy.py"]],
+ "duplicate_identical": [["tidy", ["src/minipkg/core/utils.py", "src/minipkg/legacy.py"]]],
+ "external": {"src/minipkg/unused.py": {"numpy": 1}},
+ "labels": {"src/minipkg/core/models.py": "minipkg/core/models.py", "tests/test_service.py": "test_service.py"},
+ "fallback_file": "src/minipkg/modern.py"
+}

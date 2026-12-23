@@ -1,0 +1,23 @@
+{
+ "tests": ["tests/main_test.wdl"],
+ "import_edges": [
+  ["tests/main_test.wdl", "workflows/main.wdl"],
+  ["workflows/main.wdl", "tasks/align.wdl"],
+  ["workflows/main.wdl", "tasks/qc.wdl"],
+  ["workflows/main.wdl", "types.wdl"]
+ ],
+ "symbol_edges": [
+  ["tests/main_test.wdl", "workflows/main.wdl", 1, ["Main"]],
+  ["workflows/main.wdl", "tasks/align.wdl", 2, ["bwa"]],
+  ["workflows/main.wdl", "tasks/qc.wdl", 1, ["report"]],
+  ["workflows/main.wdl", "types.wdl", 1, ["Sample"]]
+ ],
+ "crosslang": [
+  ["tasks/qc.wdl", "tools/plot_qc.R", "wdl-command"],
+  ["workflows/main.wdl", "scripts/summarise.py", "wdl-command"]
+ ],
+ "defs": {"tasks/align.wdl": [["bwa", "task"], ["unusedTask", "task"]], "types.wdl": [["Sample", "struct"]]},
+ "dead_tasks": [["tasks/align.wdl", "unusedTask"]],
+ "entry": ["workflows"],
+ "blast": {"tasks/align.wdl": 1, "scripts/summarise.py": 1}
+}

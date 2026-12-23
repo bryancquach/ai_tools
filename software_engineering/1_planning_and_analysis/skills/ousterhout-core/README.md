@@ -12,6 +12,7 @@ skills/
   design-review-r/        PR review, R
   design-review-cpp/      PR review, C/C++
   design-audit/           architecture audit, scope chosen by the user
+  architecture-graph/     graph/network analysis of dependencies (uses scripts/output_dir.sh only)
 ```
 
 ## Layout
@@ -51,5 +52,5 @@ The canonical copy lives in
 `~/.claude/skills/` is the installed one. After editing the canonical copy, re-sync:
 
 ```bash
-rsync -a --delete ~/devspace/dev_tools/ai_tools/software_engineering/1_planning_and_analysis/skills/{ousterhout-core,design-review-python,design-review-r,design-review-cpp,design-audit} ~/.claude/skills/
+rsync -a --delete ~/devspace/dev_tools/ai_tools/software_engineering/1_planning_and_analysis/skills/{ousterhout-core,design-review-python,design-review-r,design-review-cpp,design-audit,architecture-graph} ~/.claude/skills/
 ```

@@ -1,0 +1,140 @@
+{
+ "tests": [
+  "app/src/test/kotlin/com/acme/app/ServiceTest.kt"
+ ],
+ "import_edges": [
+  [
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   "core/src/main/kotlin/com/acme/core/Model.kt"
+  ],
+  [
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   "core/src/main/kotlin/com/acme/core/Util.kt"
+  ],
+  [
+   "core/src/main/kotlin/com/acme/core/Bad.kt",
+   "app/src/main/kotlin/com/acme/app/Service.kt"
+  ]
+ ],
+ "symbol_edges": [
+  [
+   "app/src/main/kotlin/com/acme/app/Main.kt",
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   [
+    "Service"
+   ]
+  ],
+  [
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   "core/src/main/kotlin/com/acme/core/Model.kt",
+   [
+    "Model",
+    "Store",
+    "slug"
+   ]
+  ],
+  [
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   "core/src/main/kotlin/com/acme/core/Util.kt",
+   [
+    "LIMIT",
+    "helper"
+   ]
+  ],
+  [
+   "app/src/test/kotlin/com/acme/app/ServiceTest.kt",
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   [
+    "Service"
+   ]
+  ],
+  [
+   "core/src/main/kotlin/com/acme/core/Bad.kt",
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   [
+    "Service"
+   ]
+  ],
+  [
+   "core/src/main/kotlin/com/acme/core/Util.kt",
+   "core/src/main/kotlin/com/acme/core/Model.kt",
+   [
+    "Model"
+   ]
+  ]
+ ],
+ "inherit_edges": [
+  [
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   "core/src/main/kotlin/com/acme/core/Model.kt"
+  ]
+ ],
+ "crosslang": [
+  [
+   "app/src/main/kotlin/com/acme/app/Service.kt",
+   "app/src/main/resources/workflows/main.wdl",
+   "kotlin-resource"
+  ]
+ ],
+ "defs": {
+  "core/src/main/kotlin/com/acme/core/Model.kt": [
+   [
+    "Model",
+    "class"
+   ],
+   [
+    "Repo",
+    "class"
+   ],
+   [
+    "slug",
+    "ext-func"
+   ]
+  ],
+  "core/src/main/kotlin/com/acme/core/Util.kt": [
+   [
+    "LIMIT",
+    "const"
+   ],
+   [
+    "helper",
+    "func"
+   ]
+  ]
+ },
+ "components": {
+  "core/src/main/kotlin/com/acme/core/Util.kt": "kt:core",
+  "app/src/main/kotlin/com/acme/app/Main.kt": "kt:app"
+ },
+ "external": {
+  "app/src/main/kotlin/com/acme/app/Service.kt": {
+   "generated:com.acme.database.tables": 1
+  }
+ },
+ "modules": [
+  [
+   "app",
+   "kt:app",
+   [
+    [
+     "core",
+     "implementation"
+    ]
+   ]
+  ],
+  [
+   "core",
+   "kt:core",
+   []
+  ]
+ ],
+ "undeclared": [
+  [
+   "core",
+   "app"
+  ]
+ ],
+ "blast": {
+  "core/src/main/kotlin/com/acme/core/Model.kt": 4
+ }
+}

@@ -1,0 +1,4 @@
+Package: rmix
+Version: 0.1.0
+Imports: Rcpp
+LinkingTo: Rcpp

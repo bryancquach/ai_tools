@@ -1,0 +1,31 @@
+{
+ "tests": ["minir/tests/testthat.R", "minir/tests/testthat/test-geometry.R"],
+ "import_edges": [["scripts/run.R", "scripts/lib/util.R"]],
+ "symbol_edges": [
+  ["minir/R/counter.R", "minir/R/base_counter.R", ["BaseCounter"]],
+  ["minir/R/geometry.R", "minir/R/helpers.R", ["default_n", "square"]],
+  ["minir/R/geometry.R", "minir/R/shapes.R", ["Circle", "area"]],
+  ["minir/tests/testthat/test-geometry.R", "minir/R/geometry.R", ["scaled"]],
+  ["scripts/run.R", "minir/R/geometry.R", ["total_area"]],
+  ["scripts/run.R", "scripts/lib/util.R", ["helper_fn"]]
+ ],
+ "inherit_edges": [["minir/R/counter.R", "minir/R/base_counter.R"]],
+ "defs": {
+  "minir/R/shapes.R": [["Circle", "class"], ["Shape", "class"], ["area", "generic"]],
+  "minir/R/counter.R": [["Counter", "class"]],
+  "minir/R/helpers.R": [["default_n", "const"], ["square", "func"]]
+ },
+ "flags": {
+  "minir/R/shapes.R": {"abstract": true, "shared_namespace": "minir"},
+  "scripts/run.R": {"entry": ["rscript"]}
+ },
+ "external": {"minir/R/geometry.R": {"utils": 1}, "scripts/run.R": {"stringr": 1}},
+ "duplicates": [["square", "minir", ["minir/R/dup.R", "minir/R/helpers.R"]]],
+ "rows": {
+  "minir/R/helpers.R": {"blast": 2, "blast_basis": "symbol"},
+  "minir/R/geometry.R": {"blast": 1, "direct_tests": 1, "blast_basis": "symbol"},
+  "scripts/lib/util.R": {"blast": 1, "blast_basis": "import"}
+ },
+ "labels": {"minir/R/geometry.R": "minir/geometry.R", "scripts/run.R": "scripts/run.R"},
+ "order": ["minir"]
+}

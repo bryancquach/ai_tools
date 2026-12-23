@@ -1,0 +1,9 @@
+[project]
+name = "minipkg"
+version = "0.1.0"
+
+[project.scripts]
+minicli = "minipkg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

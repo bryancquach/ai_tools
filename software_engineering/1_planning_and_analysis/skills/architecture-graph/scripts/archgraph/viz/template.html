@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --surface-2: #f6f6f6;
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+    --critical: #dc3c3d;
+    --q0: #b6d5f8; --q1: #84b9f3; --q2: #519ced; --q3: #2370cd; --q4: #1757ac; --q5: #0e3d7e;
+    --muted-dot: #c2c2c2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --surface-2: #222222;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+      --q0: #1757ac; --q1: #2370cd; --q2: #338ced; --q3: #6aabf1; --q4: #9dc8f7; --q5: #cce3fd;
+      --muted-dot: #5a5a5a;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --surface-2: #222222;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --q0: #1757ac; --q1: #2370cd; --q2: #338ced; --q3: #6aabf1; --q4: #9dc8f7; --q5: #cce3fd;
+    --muted-dot: #5a5a5a;
+  }
+
+  html, body { margin: 0; }
+  .viz-root {
+    background: var(--page); color: var(--text-primary); min-height: 100vh; box-sizing: border-box;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; padding: 24px;
+  }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 24px; max-width: 1240px; margin: 0 auto 20px; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .subtitle { color: var(--text-secondary); margin: 0 0 14px; line-height: 1.45; max-width: 920px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 6px 0 4px; }
+  .tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .tile .v { font-size: 22px; font-weight: 600; line-height: 1.1; }
+  .tile .k { color: var(--text-secondary); font-size: 12px; margin-top: 4px; line-height: 1.35; }
+
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .ctl-label { color: var(--text-secondary); font-size: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 7px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+  button { font: inherit; color: var(--text-primary); background: transparent; border: 1px solid var(--axis);
+    border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:hover { background: var(--border); }
+  .seg button[aria-pressed="true"]:hover { background: var(--text-primary); }
+  button.chk[aria-pressed="true"] { background: var(--surface-2); border-color: var(--text-primary); }
+  button.chk[aria-pressed="true"]::before { content: "✓ "; }
+  input[type="search"] { font: inherit; color: var(--text-primary); background: var(--surface-1);
+    border: 1px solid var(--axis); border-radius: 6px; padding: 4px 8px; width: 220px; }
+  .spacer { flex: 1; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 12px; margin: 0 0 8px; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .ramp { display: inline-flex; gap: 2px; }
+  .legend .ramp i { width: 18px; height: 10px; border-radius: 2px; display: inline-block; }
+  .legend .ramp-labels { display: inline-flex; gap: 2px; font-size: 11px; }
+  .legend .ramp-labels b { width: 18px; text-align: center; font-weight: 400; }
+  .swatch-line { display: inline-block; width: 22px; height: 0; border-top: 2px solid; }
+
+  #net, #scatter, #matrix { display: block; width: 100%; height: auto; overflow: visible; }
+  .legend svg { display: inline-block; flex: none; }
+  .band-bg { fill: var(--surface-2); }
+  .band-name { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+  .band-sub { fill: var(--text-secondary); font-size: 11px; }
+  .e-all { fill: none; stroke: var(--axis); stroke-width: 1; stroke-opacity: .35; }
+  .e-viol { fill: none; stroke: var(--critical); stroke-width: 2; stroke-dasharray: 6 3; }
+  .e-cyc { fill: none; stroke: var(--critical); stroke-width: 2.5; }
+  .e-dead { fill: none; stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 1.5 3; stroke-linecap: round; stroke-opacity: .8; }
+  .e-xl { fill: none; stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 8 3 2 3; }
+  .e-out { fill: none; stroke: var(--series-2); stroke-width: 2; }
+  .e-in { fill: none; stroke: var(--series-3); stroke-width: 2; }
+  .e-chain { fill: none; stroke: var(--text-primary); stroke-width: 2.5; }
+  .e-hit { fill: none; stroke: transparent; stroke-width: 12; cursor: help; }
+  .node { cursor: pointer; }
+  .node .dot { stroke: var(--surface-1); stroke-width: 2; transition: opacity .12s; }
+  .node .dot.zero { fill: var(--surface-1); stroke: var(--axis); stroke-width: 1.5; }
+  .node .ring { fill: none; stroke: var(--text-primary); stroke-width: 2; display: none; }
+  .node.ringed .ring { display: block; }
+  .node .hit { fill: transparent; }
+  .node .gring { fill: none; stroke: var(--text-secondary); stroke-width: 1.2; stroke-dasharray: 2.5 2; }
+  .node.dim .dot, .node.dim .lbl { opacity: .18; }
+  .node .lbl { fill: var(--text-primary); font-size: 10.5px; pointer-events: none; }
+  .node.pinned .ring { display: block; stroke-width: 3; }
+  g.dimmed .e-viol, g.dimmed .e-cyc, g.dimmed .e-dead, g.dimmed .e-all, g.dimmed .e-xl { stroke-opacity: .12; }
+  svg.hide-tests .tst { display: none; }
+
+  .detail { border-top: 1px solid var(--grid); margin-top: 10px; padding-top: 12px; display: none; }
+  .detail.on { display: block; }
+  .detail h3 { font-size: 14px; margin: 0 0 2px; word-break: break-all; }
+  .detail .p { color: var(--text-secondary); font-size: 12px; margin: 0 0 10px; }
+  .detail .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .detail .cols h4 { font-size: 12px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+  .detail ul { list-style: none; margin: 0; padding: 0; max-height: 210px; overflow: auto; font-size: 12px; }
+  .detail li { padding: 2px 0; }
+  .detail li a { color: var(--text-primary); text-decoration: none; border-bottom: 1px dotted var(--axis); cursor: pointer; }
+  .detail li .tag { color: var(--text-secondary); font-size: 11px; margin-left: 4px; }
+
+  .axis text { fill: var(--text-secondary); font-size: 11px; }
+  .axis line, .axis path { stroke: var(--axis); }
+  .gridline { stroke: var(--grid); }
+  .axis-title { fill: var(--text-secondary); font-size: 12px; }
+  .pt { stroke: var(--surface-1); stroke-width: 2; cursor: pointer; }
+  .pt.hl { fill: var(--series-1); }
+  .pt.other { fill: var(--muted-dot); }
+  .pt-lbl { fill: var(--text-primary); font-size: 11px; pointer-events: none; }
+  .pt-lbl.halo { paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round; }
+  .note { fill: var(--text-secondary); font-size: 11px; font-style: italic; }
+
+  .bars { display: grid; grid-template-columns: minmax(0, 560px) 1fr 40px; gap: 6px 12px; align-items: center; font-size: 12px; }
+  .bars .pair { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bars .pair span { color: var(--text-secondary); }
+  .bars .track { height: 14px; position: relative; }
+  .bars .bar { height: 14px; background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .bars .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--text-secondary); font-style: italic; }
+
+  .m-cell { stroke: var(--surface-1); stroke-width: 2; }
+  .m-cell.zero { fill: var(--surface-2); }
+  .m-cell.diag { fill: var(--grid); }
+  .m-viol { fill: none; stroke: var(--critical); stroke-width: 2.5; pointer-events: none; }
+  .m-mutual { fill: none; stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 2; pointer-events: none; }
+  .m-lbl { fill: var(--text-primary); font-size: 11px; }
+  .m-lbl.entry { fill: var(--text-secondary); }
+  .m-num { font-size: 10px; pointer-events: none; font-variant-numeric: tabular-nums; }
+
+  #tip {
+    position: fixed; pointer-events: none; z-index: 10; max-width: 400px;
+    background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+    font-size: 12px; line-height: 1.45; display: none;
+  }
+  #tip .t-title { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  #tip .t-sub { color: var(--text-secondary); margin-bottom: 6px; word-break: break-all; }
+  #tip dl { display: grid; grid-template-columns: auto auto; gap: 1px 14px; margin: 0; }
+  #tip dt { color: var(--text-secondary); }
+  #tip dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  #tip .flags { margin-top: 6px; }
+  #tip .flag { display: block; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { border-bottom: 1px solid var(--grid); padding: 5px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  td:first-child, th:first-child, td:nth-child(2), th:nth-child(2), td:nth-child(3), th:nth-child(3) { text-align: left; }
+  th { font-weight: 600; color: var(--text-secondary); vertical-align: bottom; cursor: pointer; user-select: none; white-space: nowrap; }
+  th[aria-sort="descending"]::after { content: " ↓"; }
+  th[aria-sort="ascending"]::after { content: " ↑"; }
+  #table-wrap { max-height: 560px; overflow: auto; margin-top: 10px; }
+  .foot { color: var(--text-secondary); font-size: 12px; line-height: 1.5; margin-top: 10px; }
+
+  @media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .detail .cols { grid-template-columns: 1fr; } }
+  @media (forced-colors: active) { .e-viol, .e-cyc, .e-out, .e-in, .m-viol { stroke: CanvasText; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+
+<div class="card">
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="tiles" id="tiles"></div>
+</div>
+
+<div class="card">
+  <div class="controls">
+    <span class="ctl-label">Colour by</span>
+    <div class="seg" id="metric-seg" role="group" aria-label="Colour nodes by"></div>
+    <span class="ctl-label">Edges</span>
+    <div class="seg" id="graph-seg" role="group" aria-label="Edge graph">
+      <button data-g="inc" aria-pressed="true">Import</button>
+      <button data-g="sym" aria-pressed="false">Symbol use</button>
+    </div>
+    <button class="chk" id="t-flag" aria-pressed="true">Problems</button>
+    <button class="chk" id="t-dead" aria-pressed="false">Unused imports</button>
+    <button class="chk" id="t-all" aria-pressed="false">All edges</button>
+    <button class="chk" id="t-chain" aria-pressed="false">Longest chain</button>
+    <button class="chk" id="t-xl" aria-pressed="true" hidden>Cross-language</button>
+    <button class="chk" id="t-tests" aria-pressed="false" hidden>Tests</button>
+    <button class="chk" id="t-dirs" aria-pressed="true" hidden>Group by directory</button>
+    <span class="spacer"></span>
+    <input type="search" id="search" list="file-list" placeholder="Find a file…" aria-label="Find a file">
+    <datalist id="file-list"></datalist>
+  </div>
+  <div class="legend" id="legend"></div>
+  <svg id="net" role="img" aria-label="Layered dependency network"></svg>
+  <div class="detail" id="detail" aria-live="polite"></div>
+</div>
+
+<div class="card">
+  <h2>Where failures concentrate</h2>
+  <p class="subtitle">Each dot is a file. Further right means more files depend on it, so a bug spreads further.
+    Higher means more commits whose subject mentions a fix or bug (build, warning, format and typo fixes excluded). Dot size is lines of code. Files at the top right
+    are both fix-prone and widely depended on.</p>
+  <div class="legend" id="scatter-legend"></div>
+  <svg id="scatter" role="img" aria-label="Scatter of blast radius against fix commits per file"></svg>
+</div>
+
+<div class="card">
+  <h2>Component coupling</h2>
+  <p class="subtitle">Rows depend on columns. Each cell counts file-level edges from the row component to the column
+    component, so darker cells mean heavier coupling. Components are listed top to bottom in layer order, entry points
+    first, so a healthy layering keeps every count above the diagonal.</p>
+  <div class="controls" style="margin-bottom:8px">
+    <span class="ctl-label">Count</span>
+    <div class="seg" id="matrix-seg" role="group" aria-label="Matrix edge type">
+      <button data-g="imp" aria-pressed="true">Import edges</button>
+      <button data-g="sym" aria-pressed="false">Symbol edges</button>
+    </div>
+  </div>
+  <div class="legend" id="matrix-legend"></div>
+  <svg id="matrix" role="img" aria-label="Component-by-component dependency matrix"></svg>
+</div>
+
+<div class="card">
+  <h2>Files that change together without referencing each other</h2>
+  <p class="subtitle">Pairs of files most often changed in the same commit where neither imports or uses the other,
+    directly or transitively, and that don't share a dependency changed in at least half of their commits
+    (siblings that change with their common interface are coupled explicitly). History follows renames but stops where a file was created by copying another.
+    This hidden coupling usually points to duplicated concerns: parallel implementations, hand-maintained bindings,
+    or copy-pasted front-ends.</p>
+  <div class="bars" id="bars"></div>
+</div>
+
+<div class="card">
+  <div class="controls" style="margin-bottom:0">
+    <h2 style="margin:0">All files</h2>
+    <span class="spacer"></span>
+    <button id="toggle-table" aria-expanded="false">Show table</button>
+  </div>
+  <div id="table-wrap" hidden></div>
+  <p class="foot" id="foot"></p>
+</div>
+
+<div id="tip" role="tooltip"></div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+// ---------------------------------------------------------------- helpers
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const base = s => s.split("/").pop();
+const stem = s => base(s).replace(/\.[^.]+$/, "");
+const fmt = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+const LANG_NAME = { cpp: "C/C++", python: "Python", r: "R", wdl: "WDL", kotlin: "Kotlin" };
+const CLS_NAME = { "foundational-hub": "Foundational hub", "unstable-hub": "⚠ Unstable hub", "god-node": "God node",
+  "integration": "Integration node", "bottleneck": "Bottleneck" };
+
+const nodes = DATA.nodes;
+nodes.forEach((n, i) => n.i = i);
+const BANDS = DATA.bands;
+const TEST_BAND = BANDS.findIndex(b => b.kind === "test");
+const hasTests = TEST_BAND >= 0;
+let showTests = false;
+const visible = n => showTests || !n.test;
+const HL = new Set(DATA.highlight.ids);
+
+// ---------------------------------------------------------------- units: files, or directory groups
+// The network draws "units": a file, or a collapsed directory group (large graphs, DATA.agg).
+// Unit edges are the file edges between their members: violation/cycle flags are OR-ed,
+// "unused" flags hold only if every member edge is unused. The scatter, table and search work
+// on files; pinning a file first expands its group.
+const AGG = DATA.agg;
+const UNIT_KEYS = ["blast", "fixes", "commits", "pull_in_loc", "risk", "btw", "pull", "fin", "fout", "sfin", "sfout",
+  "auth", "dtests", "recent", "god", "core"];
+const groupOf = nodes.map(() => -1);
+const expanded = new Set();
+const GROUP_UNITS = (AGG ? AGG.groups : []).map((g, k) => {
+  const ms = g.members.map(i => nodes[i]);
+  ms.forEach(m => groupOf[m.i] = k);
+  const langs = {}; ms.forEach(m => langs[m.lang] = (langs[m.lang] || 0) + 1);
+  const u = { grp: k, id: g.id, label: g.label, comp: g.comp, band: g.band, members: g.members,
+    lang: Object.entries(langs).sort((a, b) => b[1] - a[1])[0][0], langs, test: ms.every(m => m.test), cls: [],
+    loc: ms.reduce((s, m) => s + m.loc, 0), commits_sum: ms.reduce((s, m) => s + m.commits, 0),
+    fixes_sum: ms.reduce((s, m) => s + m.fixes, 0) };
+  for (const key of UNIT_KEYS) u[key] = Math.max(0, ...ms.map(m => m[key] || 0));  // colour = the hottest file
+  return u;
+});
+if (AGG && !AGG.start_collapsed) GROUP_UNITS.forEach(g => expanded.add(g.grp));
+const isGroup = u => u.grp !== undefined;
+const unitOf = i => { const k = groupOf[i]; return k >= 0 && !expanded.has(k) ? GROUP_UNITS[k] : nodes[i]; };
+const unitFiles = u => isGroup(u) ? u.members.length : 1;
+
+let U = [], EI = [], EX = [], ES = [];
+const adj = { inc: { out: [], in: [] }, sym: { out: [], in: [] } };
+function buildUnits() {
+  const seen = new Set(); U = [];
+  nodes.forEach(n => { const u = unitOf(n.i); if (!seen.has(u)) { seen.add(u); u.u = U.length; U.push(u); } });
+  const merge = (list, init, fold) => {
+    const m = new Map();
+    for (const e of list) {
+      const a = unitOf(e[0]).u, b = unitOf(e[1]).u;
+      if (a === b) continue;
+      const k = a + "|" + b;
+      m.set(k, fold(m.has(k) ? m.get(k) : init(a, b), e));
+    }
+    return [...m.values()];
+  };
+  EI = merge(DATA.inc, (a, b) => [a, b, 0, 0, 12], (r, e) => [r[0], r[1], r[2] | (e[2] & 3), r[3] + 1, r[4] & e[2]])
+    .map(([a, b, f, n, and]) => [a, b, f | (and & 12), n]);
+  EX = merge(DATA.xl, (a, b) => [a, b, "", 0], (r, e) => [r[0], r[1], r[2] || e[2], r[3] + 1]);
+  ES = merge(DATA.sym, (a, b) => [a, b, 0], (r, e) => [r[0], r[1], r[2] + e[2]]);
+  for (const g of ["inc", "sym"]) { adj[g].out = U.map(() => []); adj[g].in = U.map(() => []); }
+  for (const [a, b] of EI) { adj.inc.out[a].push(b); adj.inc.in[b].push(a); }
+  for (const [a, b] of EX) { adj.inc.out[a].push(b); adj.inc.in[b].push(a); }
+  for (const [a, b] of ES) { adj.sym.out[a].push(b); adj.sym.in[b].push(a); }
+}
+function ancestors(id, g = "inc") {
+  const seen = new Set(), st = [id];
+  while (st.length) for (const p of adj[g].in[st.pop()]) if (!seen.has(p) && visible(U[p])) { seen.add(p); st.push(p); }
+  return seen;
+}
+// file-level flags (tooltips and the pin panel)
+const inCycle = new Set(), inViol = new Set(), deadOut = new Map();
+DATA.inc.forEach(([a, b, f]) => {
+  if (f & 2) { inCycle.add(a); inCycle.add(b); }
+  if (f & 1) inViol.add(a);
+  if (f & 4) { if (!deadOut.has(a)) deadOut.set(a, new Set()); deadOut.get(a).add(b); }
+});
+function bandName(b) {
+  if (b.kind === "entry") return "Entry points";
+  if (b.kind === "test") return "Tests";
+  return b.name;
+}
+
+// ---------------------------------------------------------------- header + tiles
+{
+  const m = DATA.meta, s = DATA.stats;
+  $("#title").textContent = DATA.title;
+  const langs = Object.entries(m.langs).map(([k, v]) => `${v} ${LANG_NAME[k] || k}`).join(", ");
+  $("#subtitle").innerHTML = `Every production file in <code>${esc(m.repo)}</code> (${esc(langs)}; scope
+    <code>${esc(m.scope.join(" "))}</code>, commit <code>${esc(m.head)}</code>), placed in its architectural layer
+    (${m.order_source === "config" ? "from the configured order" : "inferred from the dependency direction"}).
+    Within each layer, files sit near the files they connect to. Hover a file to see what it depends on and what
+    depends on it; click to pin it and ring its full blast radius.`;
+  const tiles = [
+    [`${s.files}`, `files · ${fmt(s.loc)} LOC`],
+    [`${s.imp}`, `import edges · ${s.sym} symbol edges`],
+    [`${s.cycles}`, `import cycle${s.cycles === 1 ? "" : "s"} (symbol graph: ${s.symcycles})`],
+    [`${DATA.inc.filter(e => (e[2] & 1) && !(e[2] & 8)).length}`, `layer violations with symbol use (+${DATA.inc.filter(e => e[2] & 8).length} upward imports using nothing)`],
+    [`${s.unused}`, `imports with no symbol use`],
+    [`${s.chain}`, `files in the longest import chain`],
+  ];
+  $("#tiles").innerHTML = tiles.map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  $("#foot").innerHTML = `Method: import edges are resolved against the build's include paths / package roots. Symbol edges
+    come from scope-aware extraction of top-level definitions and their uses. Git metrics follow renames
+    (<code>git log --follow</code>) and stop where a file was created by copying another. "Fix commits" counts commit subjects with whole-word fix/bug/crash/regression, minus build, warning, format, typo, lint, CI and docs fixes; it is a
+    proxy for defects, not a defect count. Louvain modularity ${s.q_louvain.toFixed(2)} vs component modularity
+    ${s.q_comp.toFixed(2)}.${m.approximations.length ? " Approximations: " + esc(m.approximations.join("; ")) + "." : ""}
+    Generated ${esc(m.generated)} by <code>archgraph</code>.`;
+}
+
+// ---------------------------------------------------------------- shapes (language = shape, never colour)
+function shapeAttrs(lang, x, y, r) {
+  if (lang === "python") { const s = r * 1.7; return ["rect", { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: r * 0.35 }]; }
+  if (lang === "r") { const s = r * 1.25; return ["polygon", { points: `${x},${y - s} ${x + s},${y} ${x},${y + s} ${x - s},${y}` }]; }
+  if (lang === "wdl") { const s = r * 1.3; return ["polygon", { points: `${x},${y - s} ${x + s * 0.95},${y + s * 0.65} ${x - s * 0.95},${y + s * 0.65}` }]; }
+  if (lang === "kotlin") { const s = r * 1.1, p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + Math.PI / 6; p.push(`${x + s * Math.cos(a)},${y + s * Math.sin(a)}`); } return ["polygon", { points: p.join(" ") }]; }
+  return ["circle", { cx: x, cy: y, r }];
+}
+function shape(parent, lang, x, y, r, cls) { const [t, a] = shapeAttrs(lang, x, y, r); a.class = cls; return el(t, a, parent); }
+function shapeIcon(lang, fill = "var(--axis)") {
+  const [t, a] = shapeAttrs(lang, 7, 7, 4.6);
+  const attrs = Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(" ");
+  return `<svg width="14" height="14" aria-hidden="true"><${t} ${attrs} fill="${fill}"/></svg>`;
+}
+
+// ---------------------------------------------------------------- network layout
+const W = 1180, X0 = 168, X1 = W - 14, RH = 46, BAND_PAD = 18;
+const maxLoc = Math.max(1, ...nodes.map(n => n.loc));  // file scale (scatter)
+const svg = $("#net");
+const gBands = el("g", {}, svg), gAll = el("g", {}, svg), gFlag = el("g", {}, svg), gDead = el("g", {}, svg),
+  gXl = el("g", {}, svg), gChain = el("g", {}, svg), gHover = el("g", {}, svg), gNodes = el("g", {}, svg);
+let H_ALL = 0, H_NO_TESTS = 0;
+if (AGG) $("#subtitle").insertAdjacentHTML("beforeend", ` With ${AGG.files} files the network opens with each
+  directory collapsed into one node (${GROUP_UNITS.length} groups); click a group to expand it, or use
+  <b>Group by directory</b> to expand or collapse all. Metrics are per file either way.`);
+function place(b) {
+  const n = b.members.length;
+  b.members.forEach((m, i) => {
+    m.x = X0 + 10 + (i + 0.5) / n * (X1 - X0 - 20);
+    m.row = b.rows === 1 ? 0 : i % b.rows;
+    m.y = b.y0 + BAND_PAD + RH / 2 + m.row * RH - 4;
+  });
+}
+function layout() {
+  const maxU = Math.max(1, ...U.map(n => n.loc));
+  U.forEach(n => { n.r = 3.5 + 8.5 * Math.sqrt(n.loc / maxU); });
+  let y = 8;
+  BANDS.forEach((b, bi) => {
+    b.members = U.filter(n => n.band === bi).sort((p, q) => p.comp.localeCompare(q.comp) || p.id.localeCompare(q.id));
+    b.rows = b.members.length > 60 ? 3 : b.members.length > 30 ? 2 : 1;
+    b.y0 = y; b.h = b.rows * RH + BAND_PAD * 2; y += b.h + 6;
+  });
+  H_ALL = y + 4; H_NO_TESTS = hasTests ? BANDS[TEST_BAND].y0 - 2 : H_ALL;
+  BANDS.forEach(place);
+  const nbrs = U.map(n => [...adj.inc.out[n.u], ...adj.inc.in[n.u]].map(i => U[i]).filter(o => o.band !== n.band));
+  for (let it = 0; it < 12; it++) {
+    BANDS.forEach(b => {
+      b.members.forEach(m => { const ns = nbrs[m.u]; m.bc = ns.length ? ns.reduce((s, o) => s + o.x, 0) / ns.length : m.x; });
+      b.members.sort((p, q) => p.bc - q.bc);
+      place(b);
+    });
+  }
+}
+function edgePath(a, b) {
+  const A = U[a], B = U[b];
+  if (A.band === B.band) {
+    const lift = 26 + Math.abs(B.x - A.x) * 0.12, cy = Math.min(A.y, B.y) - lift;
+    return `M${A.x},${A.y} C${A.x},${cy} ${B.x},${cy} ${B.x},${B.y}`;
+  }
+  const my = (A.y + B.y) / 2;
+  return `M${A.x},${A.y} C${A.x},${my} ${B.x},${my} ${B.x},${B.y}`;
+}
+const tstCls = (a, b) => (U[a].test || U[b].test) ? " tst" : "";
+const uname = u => isGroup(u) ? u.label : base(u.label);
+function hitPath(g, a, b, html) {
+  const hit = el("path", { d: edgePath(a, b), class: "e-hit" + tstCls(a, b) }, g);
+  hit.addEventListener("mousemove", ev => showTip(ev, html()));
+  hit.addEventListener("mouseleave", hideTip);
+}
+function edgeTip(a, b, f, n) {
+  const kinds = [];
+  if (f & 2) kinds.push(`<span class="flag">⛔ Part of an import cycle</span>`);
+  if (f & 1) kinds.push(`<span class="flag">⛔ Layer violation: ${esc(U[a].comp)} → ${esc(U[b].comp)}${f & 8 ? " (no symbol from it is used directly)" : ""}</span>`);
+  if ((f & 4) && !(f & 8)) kinds.push(`<span class="flag">◌ No symbol from the imported file (or anything it imports) is used</span>`);
+  const many = n > 1 ? ` · ${n} file edges` : "";
+  return `<div class="t-title">${esc(uname(U[a]))} → ${esc(uname(U[b]))}</div><div class="t-sub">import edge${many}</div>${kinds.join("")}`;
+}
+function render() {
+  buildUnits();
+  layout();
+  [gBands, gAll, gFlag, gDead, gXl, gChain, gHover, gNodes].forEach(g => g.textContent = "");
+  BANDS.forEach(b => {
+    const g = el("g", { class: b.kind === "test" ? "tst" : "" }, gBands);
+    el("rect", { x: 0, y: b.y0, width: W, height: b.h, rx: 8, class: "band-bg" }, g);
+    const nm = el("text", { x: 12, y: b.y0 + 22, class: "band-name" }, g);
+    nm.textContent = trunc(bandName(b), 24);
+    el("title", {}, nm).textContent = b.kind === "entry" ? b.comps.join(", ") : b.name;
+    const langs = {}; b.members.forEach(m => { const ls = m.langs || { [m.lang]: 1 }; for (const l in ls) langs[l] = 1; });
+    const sub = b.kind === "entry" ? `${b.comps.length} components` : b.kind === "test" ? "not layered" :
+      b.comps.length > 1 ? `${b.comps.length} components` : "";
+    const subTxt = [sub, Object.keys(langs).map(l => LANG_NAME[l] || l).join(" · ")].filter(Boolean).join(" · ");
+    const subEl = el("text", { x: 12, y: b.y0 + 38, class: "band-sub" }, g);
+    subEl.textContent = trunc(subTxt, 27);  // the label column ends at X0
+    if (subTxt.length > 27) el("title", {}, subEl).textContent = subTxt;
+    const files = b.members.reduce((s, m) => s + unitFiles(m), 0), groups = b.members.filter(isGroup).length;
+    el("text", { x: 12, y: b.y0 + 54, class: "band-sub" }, g).textContent =
+      `${files} files${groups ? ` (${groups} dirs)` : ""} · ${fmt(b.members.reduce((s, m) => s + m.loc, 0))} LOC`;
+  });
+  EI.forEach(([a, b]) => el("path", { d: edgePath(a, b), class: "e-all" + tstCls(a, b) }, gAll));
+  for (const [a, b, f, n] of EI) {
+    if (f & 3) {
+      el("path", { d: edgePath(a, b), class: (f & 2 ? "e-cyc" : "e-viol") + tstCls(a, b) }, gFlag);
+      hitPath(gFlag, a, b, () => edgeTip(a, b, f, n));
+    }
+    if (f & 4) {
+      el("path", { d: edgePath(a, b), class: "e-dead" + tstCls(a, b) }, gDead);
+      hitPath(gDead, a, b, () => edgeTip(a, b, f, n));
+    }
+  }
+  for (const [a, b, via, n] of EX) {
+    el("path", { d: edgePath(a, b), class: "e-xl" + tstCls(a, b) }, gXl);
+    hitPath(gXl, a, b, () => `<div class="t-title">${esc(uname(U[a]))} → ${esc(uname(U[b]))}</div><div class="t-sub">cross-language edge · ${esc(via)}${n > 1 ? ` · ${n} file edges` : ""}</div>`);
+  }
+  const chain = []; DATA.longest.forEach(i => { const u = unitOf(i).u; if (chain[chain.length - 1] !== u) chain.push(u); });
+  for (let i = 0; i + 1 < chain.length; i++) el("path", { d: edgePath(chain[i], chain[i + 1]), class: "e-chain" }, gChain);
+  U.forEach(n => {
+    const g = el("g", { class: "node" + (n.test ? " tst" : "") + (isGroup(n) ? " grp" : ""), "data-i": n.u }, gNodes);
+    n.ringEl = shape(g, n.lang, n.x, n.y, n.r + 3.5, "ring");
+    if (isGroup(n)) shape(g, n.lang, n.x, n.y, n.r + 2.2, "gring");
+    n.dotEl = shape(g, n.lang, n.x, n.y, n.r, "dot");
+    n.lblEl = el("text", { x: n.x, y: n.y + n.r + 12, "text-anchor": "middle", class: "lbl" }, g);
+    const hit = el("circle", { cx: n.x, cy: n.y, r: Math.max(n.r + 5, 10), class: "hit" }, g);
+    hit.addEventListener("mousemove", ev => { if (pinned === null) highlight(n.u); showTip(ev, nodeTip(n)); });
+    hit.addEventListener("mouseleave", () => { hideTip(); if (pinned === null) clearHighlight(); });
+    hit.addEventListener("click", ev => {
+      ev.stopPropagation(); hideTip();
+      if (isGroup(n)) expandGroup(n.grp); else pin(pinned === n.u ? null : n.u);
+    });
+    n.g = g;
+  });
+  applyTests();
+  applyMetric();
+}
+function expandGroup(k, rerender = true) {
+  if (expanded.has(k)) return;
+  expanded.add(k);
+  pinned = null; $("#detail").classList.remove("on"); $("#detail").innerHTML = "";
+  if (rerender) { render(); syncDirsButton(); }
+}
+function pinFile(i) {
+  const k = groupOf[i];
+  if (k >= 0 && !expanded.has(k)) expandGroup(k);
+  pin(nodes[i].u);
+}
+svg.addEventListener("click", () => pin(null));
+document.addEventListener("keydown", e => { if (e.key === "Escape") pin(null); });
+function applyTests() {
+  svg.classList.toggle("hide-tests", !showTests);
+  svg.setAttribute("viewBox", `0 0 ${W} ${showTests ? H_ALL : H_NO_TESTS}`);
+}
+
+// ---------------------------------------------------------------- metric colouring
+const METRICS = DATA.metrics;
+let metric = METRICS[0], graph = "inc", pinned = null;
+const bin = (v, th) => { let b = -1; th.forEach((t, i) => { if (v >= t) b = i; }); return b; };
+const fmtTh = (t, m) => m.key === "risk" ? t.toFixed(2) : fmt(t);
+function applyMetric() {
+  U.forEach(n => {
+    const b = n.test ? -1 : bin(n[metric.key], metric.th);
+    n.dotEl.classList.toggle("zero", b < 0);
+    n.dotEl.style.fill = b < 0 ? "" : `var(--q${b})`;
+  });
+  const placed = [];
+  tempLabel = null; hiddenLabels = [];
+  U.forEach(n => { n.lblEl.textContent = ""; });
+  const maxLabels = AGG ? 18 : 10;
+  [...U].filter(n => !n.test).sort((p, q) => q[metric.key] - p[metric.key]).slice(0, 3 * maxLabels).forEach(n => {
+    if (n[metric.key] <= 0 || placed.length >= maxLabels) return;
+    const t = isGroup(n) ? n.label : stem(n.label), w = t.length * 5.9;
+    const box = { x0: n.x - w / 2, x1: n.x + w / 2, band: n.band, row: n.row };
+    if (placed.some(p => p.band === box.band && p.row === box.row && !(box.x1 + 6 < p.x0 || box.x0 - 6 > p.x1))) return;
+    placed.push(box); n.lblEl.textContent = t;
+  });
+  renderLegend();
+  if (!$("#table-wrap").hidden) renderTable();
+}
+const langsPresent = [...new Set(nodes.map(n => n.lang))];
+function renderLegend() {
+  const ramp = metric.th.map((_, i) => `<i style="background:var(--q${i})"></i>`).join("");
+  const labels = metric.th.map(t => `<b>${fmtTh(t, metric)}</b>`).join("");
+  $("#legend").innerHTML = `
+    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="var(--surface-1)" stroke="var(--axis)" stroke-width="1.5"/></svg>0</span>
+    <span style="flex-direction:column;align-items:flex-start;gap:1px"><span class="ramp">${ramp}</span><span class="ramp-labels">${labels}</span></span>
+    <span>${esc(metric.label)}: ${esc(metric.desc)} (≥ value) · size = LOC</span>
+    ${langsPresent.length > 1 ? langsPresent.map(l => `<span>${shapeIcon(l)}${esc(LANG_NAME[l] || l)}</span>`).join("") : ""}
+    ${AGG ? `<span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="var(--axis)"/><circle cx="8" cy="8" r="7" fill="none" stroke="var(--text-secondary)" stroke-width="1.2" stroke-dasharray="2.5 2"/></svg>directory group (colour = its hottest file; click to expand)</span>` : ""}
+    <span><i class="swatch-line" style="border-color:var(--series-2)"></i>depends on (hover)</span>
+    <span><i class="swatch-line" style="border-color:var(--series-3)"></i>depended on by (hover)</span>
+    <span><i class="swatch-line" style="border-color:var(--critical);border-top-style:dashed"></i>⛔ layer violation</span>
+    <span><i class="swatch-line" style="border-color:var(--critical);border-top-width:3px"></i>⛔ import cycle</span>
+    <span><i class="swatch-line" style="border-color:var(--text-secondary);border-top-style:dotted"></i>◌ unused import</span>
+    ${DATA.xl.length ? `<span><svg width="22" height="6" aria-hidden="true"><path d="M0,3 H22" stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="8 3 2 3"/></svg>cross-language</span>` : ""}`;
+}
+const mseg = $("#metric-seg");
+METRICS.forEach((m, i) => {
+  const b = document.createElement("button");
+  b.textContent = m.label; b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => { metric = m; mseg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); applyMetric(); };
+  mseg.appendChild(b);
+});
+$("#graph-seg").querySelectorAll("button").forEach(b => b.onclick = () => {
+  graph = b.dataset.g;
+  $("#graph-seg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (pinned !== null) pin(pinned); else clearHighlight();
+});
+function bindToggle(id, onSet) {
+  const b = $(id), set = () => onSet(b.getAttribute("aria-pressed") === "true");
+  b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); set(); };
+  set();
+}
+let tempLabel = null, hiddenLabels = [];
+render();
+const layerToggle = layer => on => layer.style.display = on ? "" : "none";
+bindToggle("#t-flag", layerToggle(gFlag)); bindToggle("#t-dead", layerToggle(gDead));
+bindToggle("#t-all", layerToggle(gAll)); bindToggle("#t-chain", layerToggle(gChain));
+if (DATA.xl.length) { $("#t-xl").hidden = false; bindToggle("#t-xl", layerToggle(gXl)); }
+if (hasTests) { $("#t-tests").hidden = false; bindToggle("#t-tests", on => { showTests = on; applyTests(); if (pinned !== null && U[pinned].test && !on) pin(null); else if (pinned !== null) pin(pinned); }); }
+function syncDirsButton() {
+  if (!AGG) return;
+  $("#t-dirs").setAttribute("aria-pressed", expanded.size < GROUP_UNITS.length);
+}
+if (AGG) {
+  const b = $("#t-dirs");
+  b.hidden = false;
+  b.onclick = () => {
+    if (b.getAttribute("aria-pressed") === "true") GROUP_UNITS.forEach(g => expanded.add(g.grp)); else expanded.clear();
+    pin(null); render(); syncDirsButton();
+  };
+  syncDirsButton();
+}
+
+// ---------------------------------------------------------------- highlight / pin
+function showOwnLabel(i) {
+  if (tempLabel !== null) { if (U[tempLabel]) U[tempLabel].lblEl.textContent = ""; tempLabel = null; }
+  hiddenLabels.forEach(([n, t]) => n.lblEl.textContent = t); hiddenLabels = [];
+  if (i === null) return;
+  const me = U[i];
+  if (!me.lblEl.textContent) { me.lblEl.textContent = isGroup(me) ? me.label : stem(me.label); tempLabel = i; }
+  const w = me.lblEl.textContent.length * 5.9;
+  U.forEach(o => {
+    if (o === me || o.band !== me.band || o.row !== me.row || !o.lblEl.textContent) return;
+    const ow = o.lblEl.textContent.length * 5.9;
+    if (Math.abs(o.x - me.x) < (w + ow) / 2 + 6) { hiddenLabels.push([o, o.lblEl.textContent]); o.lblEl.textContent = ""; }
+  });
+}
+function highlight(i, ring = null) {
+  gHover.textContent = "";
+  showOwnLabel(i);
+  const outs = adj[graph].out[i].filter(j => visible(U[j])), ins = adj[graph].in[i].filter(j => visible(U[j]));
+  ins.forEach(a => el("path", { d: edgePath(a, i), class: "e-in" }, gHover));
+  outs.forEach(b => el("path", { d: edgePath(i, b), class: "e-out" }, gHover));
+  const keep = new Set([i, ...outs, ...ins, ...(ring || [])]);
+  U.forEach(n => {
+    n.g.classList.toggle("dim", !keep.has(n.u));
+    n.g.classList.toggle("ringed", !!ring && ring.has(n.u));
+    n.g.classList.toggle("pinned", n.u === pinned);
+  });
+  [gFlag, gDead, gAll, gXl].forEach(g => g.classList.add("dimmed"));
+}
+function clearHighlight() {
+  gHover.textContent = "";
+  showOwnLabel(null);
+  U.forEach(n => n.g.classList.remove("dim", "ringed", "pinned"));
+  [gFlag, gDead, gAll, gXl].forEach(g => g.classList.remove("dimmed"));
+}
+function pin(i) {
+  pinned = i;
+  const d = $("#detail");
+  if (i === null) { clearHighlight(); d.classList.remove("on"); d.innerHTML = ""; return; }
+  const n = U[i], anc = ancestors(i, graph);
+  highlight(i, anc);
+  const list = (ids, tag) => ids.length ? `<ul>${ids.map(j => U[j]).sort((a, b) => a.label.localeCompare(b.label)).map(o => `<li><a data-i="${o.u}">${esc(isGroup(o) ? o.label + " (" + o.members.length + " files)" : o.label)}</a>${tag && tag(o.u) ? `<span class="tag">${esc(tag(o.u))}</span>` : ""}</li>`).join("")}</ul>` : `<p class="p">None</p>`;
+  const dead = deadOut.get(n.i) || new Set();
+  const ancByBand = BANDS.map((b, bi) => [bandName(b), [...anc].filter(a => U[a].band === bi).length]).filter(x => x[1]);
+  const outs = adj[graph].out[i].filter(j => visible(U[j])), ins = adj[graph].in[i].filter(j => visible(U[j]));
+  const ancGroups = [...anc].filter(a => isGroup(U[a])).length;
+  const what = ancGroups ? `unit${anc.size === 1 ? "" : "s"} (${ancGroups} of them directory groups; expand to see files)` : `file${anc.size === 1 ? "" : "s"}`;
+  d.innerHTML = `<h3>${esc(n.id)}</h3>
+    <p class="p">${esc(n.comp)} · ${esc(LANG_NAME[n.lang] || n.lang)} · ${n.loc} LOC${n.test ? " · test file" : ` · ${n.commits} commits (${n.fixes} fix) by ${n.auth} authors ·
+      ${n.dtests} test file${n.dtests === 1 ? "" : "s"} import it directly · blast radius ${n.blast}`}. Edges shown: ${graph === "inc" ? "import" : "symbol use"}.
+      Changing it can affect <b>${anc.size}</b> ${what} (ringed)${ancByBand.length ? ": " + ancByBand.map(([b, c]) => `${c} in ${esc(b)}`).join(", ") : ""}.
+      Click empty space or press Esc to unpin.</p>
+    <div class="cols">
+      <div><h4><i class="swatch-line" style="border-color:var(--series-2)"></i>Depends on (${outs.length})</h4>${list(outs, graph === "inc" ? (j => !isGroup(U[j]) && dead.has(U[j].i) ? "◌ unused" : "") : null)}</div>
+      <div><h4><i class="swatch-line" style="border-color:var(--series-3)"></i>Depended on by (${ins.length})</h4>${list(ins)}</div>
+      <div><h4>Transitive dependents (${anc.size})</h4>${list([...anc])}</div>
+    </div>`;
+  d.classList.add("on");
+  d.querySelectorAll("a[data-i]").forEach(a => a.onclick = () => {
+    const u = U[+a.dataset.i];
+    if (isGroup(u)) { const keep = n.i; expandGroup(u.grp); pin(nodes[keep].u); } else pin(u.u);
+  });
+}
+const dl = $("#file-list");
+nodes.forEach(n => { const o = document.createElement("option"); o.value = n.label; dl.appendChild(o); });
+$("#search").addEventListener("change", e => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) return;
+  const hit = nodes.find(n => n.label === e.target.value || n.id === e.target.value) || nodes.find(n => n.id.toLowerCase().includes(q));
+  if (hit) { if (hit.test && !showTests) $("#t-tests").click(); pinFile(hit.i); }
+});
+
+// ---------------------------------------------------------------- tooltip
+const tip = $("#tip");
+function showTip(evt, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  let x = evt.clientX + 14, y = evt.clientY + 14;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  if (x + tw > innerWidth - 8) x = Math.max(8, evt.clientX - tw - 14);
+  if (y + th > innerHeight - 8) y = Math.max(8, innerHeight - th - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function nodeTip(n) {
+  if (isGroup(n)) {
+    const ls = Object.entries(n.langs).map(([l, c]) => `${c} ${LANG_NAME[l] || l}`).join(", ");
+    return `<div class="t-title">${esc(n.label)}</div><div class="t-sub">directory group · ${n.members.length} files (${esc(ls)}) · ${esc(n.comp)}</div>
+      <dl><dt>Lines of code</dt><dd>${n.loc}</dd><dt>Highest blast radius</dt><dd>${n.blast}</dd>
+      <dt>Commits · fix commits (all files)</dt><dd>${n.commits_sum} · ${n.fixes_sum}</dd><dt>Highest risk score</dt><dd>${n.risk.toFixed(2)}</dd></dl>
+      <div class="flags"><span class="flag">Click to expand</span></div>`;
+  }
+  const flags = [];
+  if (inCycle.has(n.i)) flags.push("⛔ In an import cycle");
+  if (inViol.has(n.i)) flags.push("⛔ Imports a higher layer");
+  if (n.art) flags.push("◆ Articulation point (removing it disconnects the graph)");
+  if (HL.has(n.i)) flags.push("● " + esc(DATA.highlight.name));
+  (n.cls || []).forEach(c => flags.push(esc(CLS_NAME[c] || c)));
+  const rows = n.test ? [["Lines of code", n.loc]] : [
+    ["Lines of code", n.loc], ["Imports / imported by", `${n.fout} / ${n.fin}`],
+    ["Uses symbols of / used by", `${n.sfout} / ${n.sfin}`],
+    ["Blast radius (transitive dependents)", n.blast], ["Pull-in (files · LOC)", `${n.pull} · ${fmt(n.pull_in_loc)}`],
+    ["Commits · fix commits", `${n.commits} · ${n.fixes}`],
+    [`Commits since ${DATA.meta.recent_since || "2 years ago"}`, n.recent], ["Authors", n.auth],
+    ["Test files importing it directly", n.dtests], ["Risk score", n.risk.toFixed(2)],
+  ];
+  return `<div class="t-title">${esc(base(n.label))}</div><div class="t-sub">${esc(n.id)} · ${esc(n.comp)}${n.test ? " · test" : ""}</div>
+    <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    ${flags.length ? `<div class="flags">${flags.map(f => `<span class="flag">${f}</span>`).join("")}</div>` : ""}`;
+}
+
+// ---------------------------------------------------------------- scatter
+function niceMax(v) { if (v <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (v <= m * e) return m * e; return v; }
+function niceStep(max, target) { const raw = max / target, e = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1, 2, 2.5, 5, 10]) if (raw <= m * e) return m * e; return raw; }
+{
+  const prod = nodes.filter(n => !n.test);
+  $("#scatter-legend").innerHTML = HL.size ? `
+    <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--series-1)"/></svg>${esc(DATA.highlight.name)} (${HL.size} files)</span>
+    <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--muted-dot)"/></svg>Other files</span>` : "";
+  const s = $("#scatter"), SW = 1180, SH = 440, m = { l: 56, r: 24, t: 16, b: 46 };
+  s.setAttribute("viewBox", `0 0 ${SW} ${SH}`);
+  const xMax = niceMax(Math.max(1, ...prod.map(n => n.blast)) * 1.04), yMax = niceMax(Math.max(1, ...prod.map(n => n.fixes)) * 1.08);
+  const xs = niceStep(xMax, 9), ys = niceStep(yMax, 7);
+  const sx = v => m.l + v / xMax * (SW - m.l - m.r), sy = v => SH - m.b - v / yMax * (SH - m.t - m.b);
+  const ax = el("g", { class: "axis" }, s);
+  for (let v = 0; v <= xMax + 1e-9; v += xs) {
+    el("line", { x1: sx(v), x2: sx(v), y1: m.t, y2: SH - m.b, class: "gridline" }, ax);
+    el("text", { x: sx(v), y: SH - m.b + 16, "text-anchor": "middle" }, ax).textContent = +v.toFixed(2);
+  }
+  for (let v = 0; v <= yMax + 1e-9; v += ys) {
+    el("line", { x1: m.l, x2: SW - m.r, y1: sy(v), y2: sy(v), class: "gridline" }, ax);
+    el("text", { x: m.l - 8, y: sy(v) + 4, "text-anchor": "end" }, ax).textContent = +v.toFixed(2);
+  }
+  el("line", { x1: m.l, x2: SW - m.r, y1: sy(0), y2: sy(0) }, ax);
+  el("text", { x: (m.l + SW - m.r) / 2, y: SH - 8, "text-anchor": "middle", class: "axis-title" }, s).textContent = "Blast radius: files that transitively depend on it →";
+  const yt = el("text", { x: 14, y: (m.t + SH - m.b) / 2, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 14 ${(m.t + SH - m.b) / 2})` }, s);
+  yt.textContent = DATA.meta.history ? "Fix commits →" : "Fix commits (no history collected) →";
+  el("text", { x: sx(xMax) - 4, y: sy(yMax) + 12, "text-anchor": "end", class: "note" }, s).textContent = "widely depended on and fix-prone";
+  const pts = [...prod].sort((a, b) => b.loc - a.loc);
+  const pr = n => Math.max(4, 3 + 9 * Math.sqrt(n.loc / maxLoc));
+  pts.forEach(n => {
+    const c = el("circle", { cx: sx(n.blast), cy: sy(n.fixes), r: pr(n), class: "pt " + (HL.has(n.i) ? "hl" : "other") }, s);
+    c.addEventListener("mousemove", ev => showTip(ev, nodeTip(n)));
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", () => { pinFile(n.i); $("#net").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  });
+  [...s.querySelectorAll(".pt.hl")].forEach(c => s.appendChild(c));
+  // labels: highlighted group first, then the extremes
+  const others = prod.filter(n => !HL.has(n.i));
+  const pick = (key, k) => [...others].sort((a, b) => b[key] - a[key]).slice(0, k).filter(n => n[key] > 0);
+  const LABEL = [...new Set([...prod.filter(n => HL.has(n.i)).sort((a, b) => b.risk - a.risk), ...pick("fixes", 3), ...pick("blast", 3), ...pick("risk", 2)])].slice(0, 16);
+  const boxes = pts.map(n => ({ x0: sx(n.blast) - pr(n), x1: sx(n.blast) + pr(n), y0: sy(n.fixes) - pr(n), y1: sy(n.fixes) + pr(n) }));
+  const labelBoxes = [];
+  const hits = (b, list) => list.some(o => !(b.x1 < o.x0 || b.x0 > o.x1 || b.y1 < o.y0 || b.y0 > o.y1));
+  LABEL.forEach(n => {
+    const t = stem(n.label), w = t.length * 6.2, cx = sx(n.blast), cy = sy(n.fixes), r = pr(n) + 4;
+    const cands = [[cx + r, cy + 4, "start"], [cx - r, cy + 4, "end"], [cx, cy - r - 2, "middle"], [cx, cy + r + 10, "middle"],
+      [cx + r, cy - 8, "start"], [cx + r, cy + 14, "start"], [cx - r, cy - 8, "end"], [cx - r, cy + 14, "end"],
+      [cx, cy - r - 14, "middle"], [cx + r + 4, cy - 18, "start"], [cx - r - 4, cy - 18, "end"], [cx, cy + r + 24, "middle"]];
+    const tryPlace = test => {
+      for (const [x, y, a] of cands) {
+        const x0 = a === "start" ? x : a === "end" ? x - w : x - w / 2;
+        const b = { x0: x0 - 1, x1: x0 + w + 1, y0: y - 10, y1: y + 2 };
+        if (b.x1 > SW - 2 || b.x0 < m.l + 2 || b.y0 < 0 || b.y1 > SH - m.b || test(b)) continue;
+        boxes.push(b); labelBoxes.push(b);
+        el("text", { x, y, "text-anchor": a, class: "pt-lbl halo" }, s).textContent = t;
+        return true;
+      }
+      return false;
+    };
+    // clear of dots and labels first; else may cover dots but never another label
+    tryPlace(b => hits(b, boxes)) || tryPlace(b => hits(b, labelBoxes));
+  });
+}
+
+// ---------------------------------------------------------------- component matrix
+{
+  const M = DATA.matrix, n = M.comps.length, s = $("#matrix");
+  let mode = "imp";
+  const LW = 210, TOP = 150, cell = Math.max(14, Math.min(34, Math.floor((1180 - LW - 10) / Math.max(1, n))));
+  const MW = LW + n * cell + 10, MH = TOP + n * cell + 10;
+  s.setAttribute("viewBox", `0 0 ${Math.max(MW, 600)} ${MH}`);
+  s.style.maxWidth = Math.max(MW, 600) + "px";
+  const viol = new Set(M.viol.map(([a, b]) => a + "|" + b)), mutual = new Set(M.mutual.map(([a, b]) => a + "|" + b));
+  const lbl = i => (M.entry[i] ? "entry · " : "") + M.comps[i];
+  for (let i = 0; i < n; i++) {
+    const t = el("text", { x: LW - 8, y: TOP + i * cell + cell / 2 + 4, "text-anchor": "end", class: "m-lbl" + (M.entry[i] ? " entry" : "") }, s);
+    t.textContent = trunc(lbl(i), 32);
+    el("title", {}, t).textContent = `${lbl(i)} (${M.files[i]} files)`;
+    const cx = LW + i * cell + cell / 2;
+    const c = el("text", { x: cx, y: TOP - 6, transform: `rotate(-50 ${cx} ${TOP - 6})`, class: "m-lbl" + (M.entry[i] ? " entry" : "") }, s);
+    c.textContent = trunc(lbl(i), 26);
+  }
+  const gC = el("g", {}, s), gO = el("g", {}, s);
+  function draw() {
+    gC.textContent = ""; gO.textContent = "";
+    const counts = new Map((mode === "imp" ? M.imp : M.sym).map(([a, b, c]) => [a + "|" + b, c]));
+    const other = new Map((mode === "imp" ? M.sym : M.imp).map(([a, b, c]) => [a + "|" + b, c]));
+    const nz = [...counts.values()].filter(v => v > 0).sort((a, b) => a - b);
+    const th = []; for (let k = 0; k < 6; k++) { const q = nz[Math.min(nz.length - 1, Math.floor(k / 6 * nz.length))]; if (q !== undefined && (!th.length || q > th[th.length - 1])) th.push(q); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const key = i + "|" + j, v = counts.get(key) || 0, b = bin(v, th);
+      const r = el("rect", { x: LW + j * cell, y: TOP + i * cell, width: cell, height: cell, rx: 3,
+        class: "m-cell" + (i === j ? " diag" : v ? "" : " zero") }, gC);
+      if (v && i !== j) {
+        r.style.fill = `var(--q${b})`;
+        if (cell >= 22) { const t = el("text", { x: LW + j * cell + cell / 2, y: TOP + i * cell + cell / 2 + 3.5, "text-anchor": "middle", class: "m-num" }, gC); t.textContent = v; t.style.fill = b >= 3 ? "var(--surface-1)" : "var(--text-primary)"; }
+      }
+      if (viol.has(key)) el("rect", { x: LW + j * cell + 1.5, y: TOP + i * cell + 1.5, width: cell - 3, height: cell - 3, rx: 3, class: "m-viol" }, gO);
+      else if (mutual.has(key)) el("rect", { x: LW + j * cell + 1.5, y: TOP + i * cell + 1.5, width: cell - 3, height: cell - 3, rx: 3, class: "m-mutual" }, gO);
+      r.addEventListener("mousemove", ev => showTip(ev, `<div class="t-title">${esc(lbl(i))} → ${esc(lbl(j))}</div>
+        <dl><dt>${mode === "imp" ? "Import" : "Symbol"} edges</dt><dd>${v}</dd><dt>${mode === "imp" ? "Symbol" : "Import"} edges</dt><dd>${other.get(key) || 0}</dd>
+        <dt>Reverse direction</dt><dd>${counts.get(j + "|" + i) || 0}</dd></dl>
+        ${viol.has(key) ? `<div class="flags"><span class="flag">⛔ Layer violation: lower layer depends on a higher one</span></div>` : mutual.has(key) ? `<div class="flags"><span class="flag">⇄ Mutual dependency (no 3:1 majority direction)</span></div>` : ""}`));
+      r.addEventListener("mouseleave", hideTip);
+    }
+    $("#matrix-legend").innerHTML = `<span style="flex-direction:column;align-items:flex-start;gap:1px"><span class="ramp">${th.map((_, i) => `<i style="background:var(--q${i})"></i>`).join("")}</span><span class="ramp-labels">${th.map(t => `<b>${fmt(t)}</b>`).join("")}</span></span>
+      <span>${mode === "imp" ? "import" : "symbol"} edges from row to column (≥ value)</span>
+      <span><svg width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="var(--critical)" stroke-width="2.5"/></svg>⛔ layer violation</span>
+      ${M.mutual.length ? `<span><svg width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>⇄ mutual dependency</span>` : ""}`;
+  }
+  $("#matrix-seg").querySelectorAll("button").forEach(b => b.onclick = () => {
+    mode = b.dataset.g; $("#matrix-seg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw();
+  });
+  draw();
+}
+
+// ---------------------------------------------------------------- co-change bars
+{
+  const rows = DATA.cochange;
+  if (!rows.length) $("#bars").innerHTML = `<p class="empty">${DATA.meta.history ? "No file pairs co-change 3+ times without a structural link." : "Git history was not collected."}</p>`;
+  else {
+    const max = Math.max(...rows.map(r => r[2]));
+    const dir = i => { const p = nodes[i].id.split("/"); return p[p.length - 2] || "."; };
+    // same file name on both sides (main.cpp ⇄ main.cpp): show the labels, which carry the directory
+    const nm = (a, b) => base(nodes[a].label) === base(nodes[b].label) ? [nodes[a].label, nodes[b].label] : [base(nodes[a].label), base(nodes[b].label)];
+    $("#bars").innerHTML = rows.map(([a, b, c]) =>
+      `<div class="pair" title="${esc(nodes[a].id)} ⇄ ${esc(nodes[b].id)}">${esc(nm(a, b)[0])} <span>⇄</span> ${esc(nm(a, b)[1])} <span>· ${esc(dir(a))}${dir(a) === dir(b) ? "" : " / " + esc(dir(b))}</span></div>
+       <div class="track"><div class="bar" style="width:${(c / max * 100).toFixed(1)}%"></div></div>
+       <div class="num">${c}</div>`).join("");
+  }
+}
+
+// ---------------------------------------------------------------- table
+const COLS = [
+  ["label", "File"], ["comp", "Component"], ["lang", "Lang"], ["loc", "LOC"], ["fout", "Imports"], ["fin", "Imported by"],
+  ["blast", "Blast radius"], ["pull_in_loc", "Pull-in LOC"], ["btw", "Betweenness"], ["commits", "Commits"],
+  ["fixes", "Fix commits"], ["auth", "Authors"], ["dtests", "Direct tests"], ["risk", "Risk"], ["cls", "Class"],
+];
+let sortKey = "risk", sortDir = -1;
+function renderTable() {
+  const wrap = $("#table-wrap");
+  const rows = nodes.filter(n => !n.test).sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    return (typeof x === "string" ? x.localeCompare(y) : Array.isArray(x) ? x.join().localeCompare(y.join()) : x - y) * sortDir;
+  });
+  const cellv = (n, k) => k === "risk" ? n[k].toFixed(2) : k === "btw" ? n[k].toFixed(4) : k === "cls" ? esc(n[k].map(c => CLS_NAME[c] || c).join(", ")) : k === "lang" ? esc(LANG_NAME[n[k]] || n[k]) : esc(n[k]);
+  wrap.innerHTML = `<table><thead><tr>${COLS.map(([k, l]) => `<th data-k="${k}" ${k === sortKey ? `aria-sort="${sortDir < 0 ? "descending" : "ascending"}"` : ""}>${l}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(n => `<tr>${COLS.map(([k]) => `<td${k === "label" ? ` title="${esc(n.id)}"` : ""}>${cellv(n, k)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  wrap.querySelectorAll("th").forEach(th => th.onclick = () => {
+    const k = th.dataset.k;
+    if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = ["label", "comp", "lang", "cls"].includes(k) ? 1 : -1; }
+    renderTable();
+  });
+}
+$("#toggle-table").onclick = () => {
+  const w = $("#table-wrap"), show = w.hidden;
+  w.hidden = !show; $("#toggle-table").setAttribute("aria-expanded", show);
+  $("#toggle-table").textContent = show ? "Hide table" : "Show table";
+  if (show) renderTable();
+};
+
+applyMetric();
+// deep link: #pin=<file id or label>
+function fromHash() {
+  const m = location.hash.match(/^#pin=(.+)$/);
+  if (!m) return;
+  const id = decodeURIComponent(m[1]);
+  const n = nodes.find(x => x.id === id || x.label === id);
+  if (n) { if (n.test && !showTests) $("#t-tests").click(); pinFile(n.i); }
+}
+addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>

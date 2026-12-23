@@ -62,6 +62,7 @@ INPUTS
   under these keys as a lead. Either confirm it as a finding or add it to "dismissed"
   with a reason. Metrics are evidence, not verdicts.
 - Tool output (may be empty): {OUT}/tools/
+- Architecture graph (may be "none"): {GRAPH_INPUT}
 - Context you may read: {CONTEXT_SCOPE}
 
 METHOD
@@ -86,3 +87,4 @@ by severity, plus your top 3 findings as "red_flag, file:line, one sentence".
 | `SCOPE_RULE` | "Review only code affected by the diff. Problems in untouched code are out of scope unless the diff makes them worse or newly depends on them. Report at most 3 pre-existing items, with provenance 'pre-existing'." | "All code in scope is reviewed; provenance is 'pre-existing'. Rank problems in high-churn files (metrics modules[].churn) first." |
 | `CONTEXT_SCOPE` | T1: "only the changed files". T2: "the changed modules in full, plus signatures and docs of what they call". T3: "anything in the repository; use git grep, git log -S and git log --follow in {HEAD_TREE}". | Same, with "files in scope" in place of "changed files" |
 | `LANG_GUIDES` | `{CORE}/languages/{LANG}.md` | Every guide for a language present in scope |
+| `GRAPH_INPUT` | "none" | T3 agents: the `architecture-graph` line from `workflow-audit.md` step 5, or "none". Other tiers: "none" |

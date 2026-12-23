@@ -1,0 +1,11 @@
+{
+ "crosslang": [
+  ["python/mixpkg/__init__.py", "src/bindings.cpp", "pybind11"],
+  ["python/mixpkg/_native.pyi", "src/bindings.cpp", "pybind11"],
+  ["python/mixpkg/fast.py", "src/speedups.c", "cpython-ext"],
+  ["rpkg/R/RcppExports.R", "rpkg/src/kernel.cpp", "rcpp"]
+ ],
+ "blast": {"include/mix/engine.h": 4, "src/bindings.cpp": 3, "rpkg/src/kernel.cpp": 2},
+ "not_nodes": ["setup.py"],
+ "not_entry": ["src"]
+}

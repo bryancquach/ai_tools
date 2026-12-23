@@ -63,6 +63,18 @@ Run any optional tools from each language guide that are installed, saving outpu
 `$OUT/tools/`. In the prompts, replace `{OUT}/metrics.json` with the list of
 `metrics-<lang>.json` files.
 
+**Architecture graph (optional).** Look for a previous `architecture-graph` run:
+`ls -d "$(git rev-parse --show-toplevel)"/CODE-REVIEW/graph-*/analysis.json`. Use the newest one
+whose `meta.scope` covers `SCOPE_PATHS` and whose `meta.head` is `HEAD_SHA`. If it was made at an
+older commit, use it only when `git diff --stat <meta.head> HEAD -- {SCOPE_PATHS}` is small, and
+say so in the report. `GRAPH_DIR` is its directory. Don't run `architecture-graph` from here; if
+there is no usable run, set `GRAPH_INPUT` to "none" and carry on. Otherwise set `GRAPH_INPUT` (T3
+prompts only; "none" for T1/T2) to:
+"{GRAPH_DIR}/analysis.json (architecture-graph at {meta.head:0:8}). Leads: findings[] of type
+hidden-coupling, cycle, layer-violation, mutual-dependency, unstable-hub, god-node, high-risk,
+duplicate-definition; per-file nodes[].blast, test_reach, fixes, risk. All are candidates to
+verify, not findings." Name the graph run in the report's method section.
+
 ## Step 6: Partition and dispatch reviewers
 Start from the roster in `{CORE}/agent-roster.md` for the chosen mode and `TIERS`.
 Then fit it to the scope's size, with **at most 10 agents in total**, including T4-V:

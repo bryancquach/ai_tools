@@ -1,0 +1,292 @@
+{
+ "analysed": [
+  "include/app/feature.h",
+  "include/app/locals.h",
+  "include/app/other.h",
+  "include/core/check2.h",
+  "include/core/cycle_a.h",
+  "include/core/cycle_b.h",
+  "include/core/gadget.h",
+  "include/core/member.h",
+  "include/core/near.h",
+  "include/core/regions.h",
+  "include/core/unused_target.h",
+  "include/core/up.h",
+  "include/core/util.h",
+  "include/core/wrap.h",
+  "src/main.cpp"
+ ],
+ "tests": [
+  "tests/test_headers.cpp",
+  "tests/test_util.cpp"
+ ],
+ "import_edges": [
+  [
+   "include/app/feature.h",
+   "include/core/cycle_a.h"
+  ],
+  [
+   "include/app/feature.h",
+   "include/core/util.h"
+  ],
+  [
+   "include/app/other.h",
+   "include/core/member.h"
+  ],
+  [
+   "include/app/other.h",
+   "include/core/unused_target.h"
+  ],
+  [
+   "include/app/other.h",
+   "include/core/util.h"
+  ],
+  [
+   "include/core/cycle_a.h",
+   "include/core/cycle_b.h"
+  ],
+  [
+   "include/core/cycle_b.h",
+   "include/core/cycle_a.h"
+  ],
+  [
+   "include/core/up.h",
+   "include/app/feature.h"
+  ],
+  [
+   "src/main.cpp",
+   "include/app/feature.h"
+  ],
+  [
+   "src/main.cpp",
+   "include/app/other.h"
+  ],
+  [
+   "src/main.cpp",
+   "include/core/gadget.h"
+  ],
+  [
+   "src/main.cpp",
+   "include/core/up.h"
+  ],
+  [
+   "include/core/near.h",
+   "include/core/regions.h"
+  ]
+ ],
+ "sccs": [
+  [
+   "include/core/cycle_a.h",
+   "include/core/cycle_b.h"
+  ]
+ ],
+ "symbol_edges_present": [
+  [
+   "src/main.cpp",
+   "include/core/util.h"
+  ],
+  [
+   "src/main.cpp",
+   "include/app/other.h"
+  ],
+  [
+   "include/app/feature.h",
+   "include/core/util.h"
+  ],
+  [
+   "include/core/up.h",
+   "include/app/feature.h"
+  ],
+  [
+   "include/app/other.h",
+   "include/core/member.h"
+  ],
+  [
+   "include/app/feature.h",
+   "include/core/util.h"
+  ],
+  [
+   "src/main.cpp",
+   "include/core/unused_target.h"
+  ],
+  [
+   "include/core/near.h",
+   "include/core/regions.h"
+  ],
+  [
+   "include/app/locals.h",
+   "include/core/regions.h"
+  ]
+ ],
+ "symbol_edges_absent": [
+  [
+   "src/main.cpp",
+   "include/core/member.h"
+  ],
+  [
+   "include/app/feature.h",
+   "include/core/check2.h"
+  ],
+  [
+   "include/app/other.h",
+   "include/core/unused_target.h"
+  ]
+ ],
+ "defs_present": {
+  "include/core/util.h": [
+   [
+    "kLimitValue",
+    "const"
+   ],
+   [
+    "Mode",
+    "enum"
+   ],
+   [
+    "MODE_FAST",
+    "enumerator"
+   ],
+   [
+    "Widget",
+    "class"
+   ],
+   [
+    "makeWidget",
+    "func"
+   ],
+   [
+    "CORE_CHECK",
+    "macro"
+   ],
+   [
+    "Processor",
+    "class"
+   ],
+   [
+    "LegacyCount",
+    "alias"
+   ],
+   [
+    "Callback",
+    "alias"
+   ]
+  ],
+  "include/core/gadget.h": [
+   [
+    "Gadget",
+    "class"
+   ]
+  ],
+  "include/core/member.h": [
+   [
+    "Runner",
+    "class"
+   ]
+  ],
+  "include/core/wrap.h": [
+   [
+    "Plain",
+    "class"
+   ],
+   [
+    "Wrapped",
+    "class"
+   ],
+   [
+    "LogBuffer",
+    "class"
+   ],
+   [
+    "Derived",
+    "class"
+   ]
+  ],
+  "include/core/regions.h": [
+   [
+    "known_limits",
+    "const"
+   ],
+   [
+    "braced_limit",
+    "const"
+   ],
+   [
+    "max_pos",
+    "const"
+   ],
+   [
+    "Region",
+    "enumerator"
+   ],
+   [
+    "regionCount",
+    "func"
+   ]
+  ]
+ },
+ "defs_absent": {
+  "include/core/util.h": [
+   "process",
+   "CORE_UTIL_H",
+   "local"
+  ],
+  "include/core/gadget.h": [
+   "polish"
+  ],
+  "include/core/member.h": [
+   "execute"
+  ]
+ },
+ "unused_imports": [
+  [
+   "include/app/other.h",
+   "include/core/unused_target.h"
+  ]
+ ],
+ "violations": [
+  [
+   "include/core/up.h",
+   "include/app/feature.h"
+  ]
+ ],
+ "entry": [
+  "src"
+ ],
+ "order": [
+  "app",
+  "core"
+ ],
+ "duplicate_macros": [
+  "CORE_CHECK"
+ ],
+ "unresolved": 0,
+ "direct_tests": {
+  "include/core/util.h": 1,
+  "include/core/gadget.h": 0
+ },
+ "inherit": {
+  "present": [
+   [
+    "Derived",
+    "Plain"
+   ]
+  ],
+  "absent_bases": [
+   "TBase",
+   "streambuf"
+  ]
+ },
+ "reexport_for": {
+  "include/app/other.h|include/core/unused_target.h": [
+   "src/main.cpp"
+  ]
+ },
+ "direct_tests_include": {
+  "include/core/gadget.h": 1
+ },
+ "missing_imports": {
+  "include/app/locals.h|include/core/regions.h": [
+   "regionCount"
+  ]
+ }
+}
