@@ -47,10 +47,4 @@ the cost of the agents assigned to it.
 
 ## Updating
 
-The canonical copy lives in
-`~/devspace/dev_tools/ai_tools/software-engineering/1-planning-and-analysis/skills/`. The copy in
-`~/.claude/skills/` is the installed one. After editing the canonical copy, re-sync:
-
-```bash
-rsync -a --delete ~/devspace/dev_tools/ai_tools/software-engineering/1-planning-and-analysis/skills/{ousterhout-core,design-review-python,design-review-r,design-review-cpp,design-audit,architecture-graph} ~/.claude/skills/
-```
+The canonical copy lives in this repo. The copy in `~/.claude/skills/` is the installed one. After editing the canonical copy, re-sync with `~/.claude/skills/` using `rsync -a --delete`
